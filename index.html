@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Twinkle Nights — Project Scoping Dashboard</title>
+<style>
+  :root {
+    --navy: #0a0f1e;
+    --navy2: #111827;
+    --card: #141c2e;
+    --border: #1e2d47;
+    --gold: #f59e0b;
+    --gold2: #fbbf24;
+    --blue: #3b82f6;
+    --blue2: #60a5fa;
+    --green: #10b981;
+    --red: #ef4444;
+    --orange: #f97316;
+    --purple: #8b5cf6;
+    --text: #f1f5f9;
+    --muted: #64748b;
+    --muted2: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--navy); color: var(--text); font-family: 'Inter', 'Segoe UI', system-ui, sans-serif; min-height: 100vh; }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, #0a0f1e 0%, #0d1b35 50%, #0a0f1e 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 24px 40px;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;
+  }
+  .logo { display: flex; align-items: center; gap: 12px; }
+  .logo-icon { width: 42px; height: 42px; background: linear-gradient(135deg, var(--gold), var(--gold2)); border-radius: 10px; display: grid; place-items: center; font-size: 22px; }
+  .logo-text h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
+  .logo-text p { font-size: 12px; color: var(--muted2); margin-top: 2px; }
+  .header-meta { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+  .badge-gold { background: rgba(245,158,11,0.15); color: var(--gold2); border: 1px solid rgba(245,158,11,0.3); }
+  .badge-blue { background: rgba(59,130,246,0.15); color: var(--blue2); border: 1px solid rgba(59,130,246,0.3); }
+  .badge-green { background: rgba(16,185,129,0.12); color: #34d399; border: 1px solid rgba(16,185,129,0.3); }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+  /* LAYOUT */
+  .main { max-width: 1300px; margin: 0 auto; padding: 36px 40px 60px; }
+  .section-title { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  /* HERO STATS */
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 40px; }
+  @media(max-width:900px){ .stats-grid { grid-template-columns: repeat(2,1fr); } }
+  @media(max-width:500px){ .stats-grid { grid-template-columns: 1fr; } }
+  .stat-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 22px 20px;
+    position: relative; overflow: hidden;
+  }
+  .stat-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; }
+  .stat-card.gold::before { background: linear-gradient(90deg, var(--gold), var(--gold2)); }
+  .stat-card.blue::before { background: linear-gradient(90deg, var(--blue), var(--blue2)); }
+  .stat-card.green::before { background: linear-gradient(90deg, var(--green), #34d399); }
+  .stat-card.purple::before { background: linear-gradient(90deg, var(--purple), #a78bfa); }
+  .stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted2); margin-bottom: 10px; }
+  .stat-value { font-size: 32px; font-weight: 800; letter-spacing: -1px; line-height: 1; }
+  .stat-value.gold { color: var(--gold2); }
+  .stat-value.blue { color: var(--blue2); }
+  .stat-value.green { color: #34d399; }
+  .stat-value.purple { color: #a78bfa; }
+  .stat-sub { font-size: 12px; color: var(--muted); margin-top: 8px; }
+
+  /* TWO COL */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 40px; }
+  @media(max-width:800px){ .two-col { grid-template-columns: 1fr; } }
+  .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; margin-bottom: 40px; }
+  @media(max-width:900px){ .three-col { grid-template-columns: 1fr 1fr; } }
+  @media(max-width:600px){ .three-col { grid-template-columns: 1fr; } }
+
+  /* CARD */
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; }
+  .card-title { font-size: 15px; font-weight: 700; margin-bottom: 18px; display: flex; align-items: center; gap: 8px; }
+  .card-title .icon { font-size: 18px; }
+
+  /* PAIN POINTS */
+  .pain-item {
+    display: flex; gap: 14px; padding: 16px 0; border-bottom: 1px solid var(--border);
+  }
+  .pain-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .pain-num { width: 28px; height: 28px; border-radius: 8px; background: rgba(239,68,68,0.15); color: #f87171; font-size: 12px; font-weight: 700; display: grid; place-items: center; flex-shrink: 0; margin-top: 2px; border: 1px solid rgba(239,68,68,0.25); }
+  .pain-body h4 { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .pain-body p { font-size: 13px; color: var(--muted2); line-height: 1.6; }
+  .pain-impact { display: inline-flex; align-items: center; gap-5px; font-size: 11px; font-weight: 600; color: var(--gold2); margin-top: 6px; background: rgba(245,158,11,0.1); padding: 3px 8px; border-radius: 6px; border: 1px solid rgba(245,158,11,0.2); }
+
+  /* PHASES */
+  .phase-item {
+    display: flex; gap: 16px; align-items: flex-start; padding: 18px; border-radius: 12px;
+    border: 1px solid var(--border); background: rgba(255,255,255,0.02); margin-bottom: 10px;
+    transition: border-color 0.2s;
+  }
+  .phase-item:hover { border-color: rgba(59,130,246,0.4); }
+  .phase-num { width: 34px; height: 34px; border-radius: 10px; font-size: 13px; font-weight: 800; display: grid; place-items: center; flex-shrink: 0; }
+  .p1 { background: rgba(245,158,11,0.2); color: var(--gold2); }
+  .p2 { background: rgba(59,130,246,0.2); color: var(--blue2); }
+  .p3 { background: rgba(16,185,129,0.2); color: #34d399; }
+  .p4 { background: rgba(139,92,246,0.2); color: #a78bfa; }
+  .p5 { background: rgba(249,115,22,0.2); color: #fb923c; }
+  .p6 { background: rgba(236,72,153,0.2); color: #f472b6; }
+  .p7 { background: rgba(20,184,166,0.2); color: #2dd4bf; }
+  .phase-info { flex: 1; }
+  .phase-info h4 { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+  .phase-info p { font-size: 12px; color: var(--muted2); line-height: 1.5; }
+  .phase-meta { text-align: right; flex-shrink: 0; }
+  .phase-hrs { font-size: 20px; font-weight: 800; color: var(--text); }
+  .phase-hrs-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .phase-price { font-size: 13px; font-weight: 600; color: var(--gold2); margin-top: 4px; }
+
+  /* PRICING TABLE */
+  .pricing-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .pricing-table th { text-align: left; padding: 10px 14px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); border-bottom: 1px solid var(--border); }
+  .pricing-table td { padding: 13px 14px; border-bottom: 1px solid rgba(30,45,71,0.6); vertical-align: middle; }
+  .pricing-table tr:last-child td { border-bottom: none; }
+  .pricing-table tr:hover td { background: rgba(255,255,255,0.02); }
+  .pricing-table .total-row td { background: rgba(245,158,11,0.07); font-weight: 700; font-size: 15px; border-top: 1px solid rgba(245,158,11,0.3); }
+  .price-val { font-weight: 700; color: var(--gold2); font-size: 15px; }
+
+  /* RISK ITEMS */
+  .risk-item { display: flex; gap: 12px; align-items: flex-start; padding: 14px 0; border-bottom: 1px solid var(--border); }
+  .risk-item:last-child { border-bottom: none; }
+  .risk-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+  .risk-high { background: var(--red); box-shadow: 0 0 8px rgba(239,68,68,0.5); }
+  .risk-med { background: var(--orange); box-shadow: 0 0 8px rgba(249,115,22,0.5); }
+  .risk-low { background: var(--green); box-shadow: 0 0 8px rgba(16,185,129,0.4); }
+  .risk-body h5 { font-size: 13px; font-weight: 600; margin-bottom: 3px; }
+  .risk-body p { font-size: 12px; color: var(--muted2); line-height: 1.5; }
+
+  /* TIMELINE */
+  .timeline { position: relative; padding-left: 24px; }
+  .timeline::before { content: ''; position: absolute; left: 7px; top: 0; bottom: 0; width: 2px; background: var(--border); }
+  .tl-item { position: relative; padding-bottom: 22px; }
+  .tl-item:last-child { padding-bottom: 0; }
+  .tl-dot { position: absolute; left: -20px; top: 4px; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--navy); }
+  .tl-active .tl-dot { background: var(--gold); box-shadow: 0 0 10px rgba(245,158,11,0.6); }
+  .tl-done .tl-dot { background: var(--green); }
+  .tl-pending .tl-dot { background: var(--border); }
+  .tl-week { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 3px; }
+  .tl-label { font-size: 13px; font-weight: 600; }
+  .tl-sub { font-size: 12px; color: var(--muted2); margin-top: 2px; }
+
+  /* OPTIONS CARDS */
+  .option-card {
+    border-radius: 16px; padding: 24px; border: 2px solid var(--border);
+    transition: border-color 0.2s, transform 0.2s;
+    cursor: default; position: relative; overflow: hidden;
+  }
+  .option-card:hover { transform: translateY(-2px); }
+  .option-card.recommended { border-color: var(--gold); }
+  .option-card.recommended::before { content: 'RECOMMENDED'; position: absolute; top: 14px; right: 14px; font-size: 9px; font-weight: 800; letter-spacing: 1px; background: var(--gold); color: #000; padding: 3px 8px; border-radius: 4px; }
+  .option-name { font-size: 18px; font-weight: 800; margin-bottom: 6px; }
+  .option-price { font-size: 36px; font-weight: 900; letter-spacing: -1px; color: var(--gold2); }
+  .option-price span { font-size: 16px; font-weight: 500; color: var(--muted); }
+  .option-hrs { font-size: 13px; color: var(--muted2); margin: 8px 0 14px; }
+  .option-features { list-style: none; }
+  .option-features li { font-size: 13px; color: var(--muted2); padding: 5px 0; display: flex; align-items: center; gap: 8px; }
+  .option-features li::before { content: '✓'; color: var(--green); font-weight: 700; }
+
+  /* RETAINER */
+  .retainer-card { background: linear-gradient(135deg, rgba(59,130,246,0.1), rgba(139,92,246,0.1)); border: 1px solid rgba(59,130,246,0.3); border-radius: 16px; padding: 24px; margin-bottom: 40px; display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+  .retainer-icon { font-size: 36px; }
+  .retainer-info h3 { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+  .retainer-info p { font-size: 13px; color: var(--muted2); line-height: 1.6; max-width: 600px; }
+  .retainer-price { margin-left: auto; text-align: right; }
+  .retainer-price .val { font-size: 28px; font-weight: 800; color: var(--blue2); }
+  .retainer-price .sub { font-size: 12px; color: var(--muted); }
+
+  /* RECOMMENDATION BOX */
+  .rec-box { background: linear-gradient(135deg, rgba(245,158,11,0.08), rgba(251,191,36,0.04)); border: 1px solid rgba(245,158,11,0.3); border-radius: 16px; padding: 28px; margin-bottom: 40px; }
+  .rec-box h3 { font-size: 18px; font-weight: 800; color: var(--gold2); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .rec-box p { font-size: 14px; color: var(--muted2); line-height: 1.7; margin-bottom: 10px; }
+  .rec-box p:last-child { margin-bottom: 0; }
+  .rec-box strong { color: var(--text); }
+
+  /* FOOTER */
+  .footer { border-top: 1px solid var(--border); padding: 24px 40px; text-align: center; color: var(--muted); font-size: 12px; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--navy); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* PRINT */
+  @media print {
+    body { background: white; color: #111; }
+    .card, .stat-card, .option-card, .rec-box, .retainer-card { background: #f9fafb !important; border-color: #e5e7eb !important; }
+    .header { background: #f1f5f9 !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="logo">
+    <div class="logo-icon">✨</div>
+    <div class="logo-text">
+      <h1>Twinkle Nights</h1>
+      <p>Project Scoping & Pricing Dashboard</p>
+    </div>
+  </div>
+  <div class="header-meta">
+    <span class="badge badge-gold"><span class="dot"></span> Gainesville / Jacksonville / Ocala FL</span>
+    <span class="badge badge-blue">Prepared May 8, 2026</span>
+    <span class="badge badge-green"><span class="dot"></span> Ready for Pricing</span>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- HERO STATS -->
+  <div style="margin-bottom: 12px;">
+    <div class="section-title">Project at a Glance</div>
+  </div>
+  <div class="stats-grid" style="margin-bottom: 40px;">
+    <div class="stat-card gold">
+      <div class="stat-label">Full Build Price</div>
+      <div class="stat-value gold">$22K</div>
+      <div class="stat-sub">7 phases · all modules</div>
+    </div>
+    <div class="stat-card blue">
+      <div class="stat-label">MVP Entry Point</div>
+      <div class="stat-value blue">$8K</div>
+      <div class="stat-sub">Quoting + Pipeline + GHL</div>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-label">Total Build Hours</div>
+      <div class="stat-value green">~195</div>
+      <div class="stat-sub">Buffered for real-world delivery</div>
+    </div>
+    <div class="stat-card purple">
+      <div class="stat-label">Revenue at Risk (Annual)</div>
+      <div class="stat-value purple">$270K+</div>
+      <div class="stat-sub">From missed follow-ups alone</div>
+    </div>
+  </div>
+
+  <!-- PAIN POINTS + PHASES -->
+  <div class="two-col">
+
+    <!-- PAIN POINTS -->
+    <div class="card">
+      <div class="card-title"><span class="icon">🔥</span> Confirmed Pain Points</div>
+
+      <div class="pain-item">
+        <div class="pain-num">1</div>
+        <div class="pain-body">
+          <h4>Michelle Is the Bottleneck</h4>
+          <p>Every quote built from scratch. No templates, no automation. During Christmas peak, she can't keep up — quotes go out late, leads go cold.</p>
+          <div class="pain-impact">⚡ 24hr delay = 10–15% lower close rate</div>
+        </div>
+      </div>
+
+      <div class="pain-item">
+        <div class="pain-num">2</div>
+        <div class="pain-body">
+          <h4>No Follow-Up After Quotes</h4>
+          <p>25–50% of sent proposals never get a follow-up. Client doesn't respond, quote just sits. No automation, no reminder, nothing.</p>
+          <div class="pain-impact">💸 $270K+ annual revenue walking out the door</div>
+        </div>
+      </div>
+
+      <div class="pain-item">
+        <div class="pain-num">3</div>
+        <div class="pain-body">
+          <h4>Tom Drowning in Email</h4>
+          <p>80–100+ emails per day. 2–3 hours just on inbox. No triage, no drafting help. Tom is the highest-value person in the company acting as an email processor.</p>
+          <div class="pain-impact">⏱️ 2–3 hrs/day lost to email triage</div>
+        </div>
+      </div>
+
+      <div class="pain-item">
+        <div class="pain-num">4</div>
+        <div class="pain-body">
+          <h4>No Business Visibility</h4>
+          <p>Revenue MTD, pipeline value, close rate — none of it in one place. Decisions made on gut feel. Marketing spend in channels that aren't converting.</p>
+          <div class="pain-impact">📊 No data = bad decisions</div>
+        </div>
+      </div>
+
+      <div class="pain-item">
+        <div class="pain-num">5</div>
+        <div class="pain-body">
+          <h4>Amanda's HR Is 100% Manual</h4>
+          <p>5–15 seasonal hires every fall. Onboarding is email-by-email. I-9s and W-4s chased down manually. Compliance risk every season.</p>
+          <div class="pain-impact">⚠️ Compliance risk + wasted admin hours</div>
+        </div>
+      </div>
+
+      <div class="pain-item">
+        <div class="pain-num">6</div>
+        <div class="pain-body">
+          <h4>Quotes and Jobs Don't Connect</h4>
+          <p>Client accepts in Tinsel, job gets manually entered somewhere else. No real job costing. Crew gets assignments by text message. No structured field workflow.</p>
+          <div class="pain-impact">📉 Unknown margins per job</div>
+        </div>
+      </div>
+
+      <div class="pain-item">
+        <div class="pain-num">7</div>
+        <div class="pain-body">
+          <h4>Content Is Inconsistent</h4>
+          <p>Great material — job photos, reviews, transformations — but no pipeline to turn them into posts. Brianna does it manually and inconsistently.</p>
+          <div class="pain-impact">📱 Less organic reach → higher ad costs</div>
+        </div>
+      </div>
+
+      <div class="pain-item">
+        <div class="pain-num">8</div>
+        <div class="pain-body">
+          <h4>3 Tools, No Unified View</h4>
+          <p>GHL + Tinsel + Gmail + manual files. A lead's history lives across all of them. Nothing talks to anything. Every handoff is a manual copy-paste.</p>
+          <div class="pain-impact">🔗 Context lost at every handoff</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BUILD PHASES -->
+    <div class="card">
+      <div class="card-title"><span class="icon">🏗️</span> What Gets Built (7 Phases)</div>
+
+      <div class="phase-item">
+        <div class="phase-num p1">1</div>
+        <div class="phase-info">
+          <h4>Quoting System — Replace Tinsel</h4>
+          <p>4-step wizard, dual Standard/Premium pricing, client portal with interactive checkboxes, e-sign, PDF, automated status tracking</p>
+        </div>
+        <div class="phase-meta">
+          <div class="phase-hrs">28</div>
+          <div class="phase-hrs-label">hrs</div>
+          <div class="phase-price">$4,500</div>
+        </div>
+      </div>
+
+      <div class="phase-item">
+        <div class="phase-num p2">2</div>
+        <div class="phase-info">
+          <h4>Automated Follow-Up Sequences</h4>
+          <p>30-day drip fires automatically after quote sent. Day 3, 7, 14, 28 — email + SMS. Michelle gets internal alerts. All editable templates.</p>
+        </div>
+        <div class="phase-meta">
+          <div class="phase-hrs">14</div>
+          <div class="phase-hrs-label">hrs</div>
+          <div class="phase-price">$2,000</div>
+        </div>
+      </div>
+
+      <div class="phase-item">
+        <div class="phase-num p3">3</div>
+        <div class="phase-info">
+          <h4>CRM Pipeline + GHL Integration</h4>
+          <p>7-stage kanban, drag-and-drop, GHL bidirectional sync. New leads from GHL flow in. Stage changes push back out. Full contact profiles.</p>
+        </div>
+        <div class="phase-meta">
+          <div class="phase-hrs">22</div>
+          <div class="phase-hrs-label">hrs</div>
+          <div class="phase-price">$3,500</div>
+        </div>
+      </div>
+
+      <div class="phase-item">
+        <div class="phase-num p4">4</div>
+        <div class="phase-info">
+          <h4>Job Management + Field Crew</h4>
+          <p>Quote accepted → job auto-created. Crew mobile view, install checklists, photo upload, GPS clock in/out, dispatch board.</p>
+        </div>
+        <div class="phase-meta">
+          <div class="phase-hrs">25</div>
+          <div class="phase-hrs-label">hrs</div>
+          <div class="phase-price">$3,500</div>
+        </div>
+      </div>
+
+      <div class="phase-item">
+        <div class="phase-num p5">5</div>
+        <div class="phase-info">
+          <h4>Tom's Dashboard + Gmail AI Triage</h4>
+          <p>Morning briefing dashboard, AI-drafted email replies in Tom's voice, P&L per job, lead source ROI, win rate tracking.</p>
+        </div>
+        <div class="phase-meta">
+          <div class="phase-hrs">28</div>
+          <div class="phase-hrs-label">hrs</div>
+          <div class="phase-price">$4,000</div>
+        </div>
+      </div>
+
+      <div class="phase-item">
+        <div class="phase-num p6">6</div>
+        <div class="phase-info">
+          <h4>Amanda's HR Hub</h4>
+          <p>Digital onboarding, e-signature documents, completion tracking, seasonal hiring pipeline, timesheet export for payroll.</p>
+        </div>
+        <div class="phase-meta">
+          <div class="phase-hrs">20</div>
+          <div class="phase-hrs-label">hrs</div>
+          <div class="phase-price">$2,500</div>
+        </div>
+      </div>
+
+      <div class="phase-item">
+        <div class="phase-num p7">7</div>
+        <div class="phase-info">
+          <h4>Content Engine</h4>
+          <p>AI-drafted captions from job photos and reviews, seasonal campaign templates, one-click push to GHL Social Planner.</p>
+        </div>
+        <div class="phase-meta">
+          <div class="phase-hrs">16</div>
+          <div class="phase-hrs-label">hrs</div>
+          <div class="phase-price">$2,000</div>
+        </div>
+      </div>
+
+      <div style="margin-top: 16px; padding: 14px 18px; background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.25); border-radius: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+        <div>
+          <div style="font-size: 12px; color: var(--muted2);">Setup, QA, Feedback Rounds, PM</div>
+          <div style="font-size: 11px; color: var(--muted);">Infrastructure, testing, client review cycles, project management</div>
+        </div>
+        <div style="text-align: right;">
+          <div style="font-size: 22px; font-weight: 800; color: var(--gold2);">42 hrs</div>
+          <div style="font-size: 11px; color: var(--muted);">included</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRICING OPTIONS -->
+  <div class="section-title">Pricing Options</div>
+  <div class="three-col">
+    <div class="option-card" style="background: var(--card);">
+      <div class="option-name">MVP</div>
+      <div class="option-price">$8,000</div>
+      <div class="option-hrs">~60 hours · 3–4 weeks to live</div>
+      <ul class="option-features">
+        <li>Quote Wizard (Tinsel replacement)</li>
+        <li>Dual Standard / Premium pricing</li>
+        <li>Client portal with e-sign</li>
+        <li>7-stage CRM pipeline</li>
+        <li>GHL bidirectional sync</li>
+        <li>Contact management</li>
+      </ul>
+    </div>
+
+    <div class="option-card recommended" style="background: linear-gradient(145deg, rgba(245,158,11,0.06), rgba(20,28,46,1));">
+      <div class="option-name">Core Ops</div>
+      <div class="option-price">$14,000</div>
+      <div class="option-hrs">~105 hours · 7–8 weeks to live</div>
+      <ul class="option-features">
+        <li>Everything in MVP</li>
+        <li>Automated follow-up sequences</li>
+        <li>Job management + dispatch</li>
+        <li>Crew mobile PWA</li>
+        <li>Install checklists + photo docs</li>
+        <li>Quote → job auto-creation</li>
+      </ul>
+    </div>
+
+    <div class="option-card" style="background: var(--card);">
+      <div class="option-name">Full Build</div>
+      <div class="option-price">$22,000</div>
+      <div class="option-hrs">~195 hours · 13 weeks to live</div>
+      <ul class="option-features">
+        <li>Everything in Core Ops</li>
+        <li>Tom's AI email triage + dashboard</li>
+        <li>P&L per job + lead source ROI</li>
+        <li>Amanda's HR hub + onboarding</li>
+        <li>Content engine + AI captions</li>
+        <li>Seasonal campaign templates</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- RETAINER -->
+  <div class="retainer-card">
+    <div class="retainer-icon">🔄</div>
+    <div class="retainer-info">
+      <h3>Monthly Retainer (Post-Build)</h3>
+      <p>GHL automation updates, AI prompt tuning, new feature additions each season, bug fixes, integration maintenance. Optional content & campaign management tier available.</p>
+    </div>
+    <div class="retainer-price">
+      <div class="val">$500–$1,500</div>
+      <div class="sub">/ month depending on scope</div>
+    </div>
+  </div>
+
+  <!-- TIME BREAKDOWN + TIMELINE -->
+  <div class="two-col">
+
+    <!-- HOURS BREAKDOWN TABLE -->
+    <div class="card">
+      <div class="card-title"><span class="icon">⏱️</span> Hours Breakdown</div>
+      <table class="pricing-table">
+        <thead>
+          <tr>
+            <th>Phase</th>
+            <th style="text-align:right">Raw</th>
+            <th style="text-align:right">Practical</th>
+            <th style="text-align:right">Fixed Price</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Phase 1 — Quoting System</td><td style="text-align:right;color:var(--muted2)">18h</td><td style="text-align:right;font-weight:600">28h</td><td style="text-align:right" class="price-val">$4,500</td></tr>
+          <tr><td>Phase 2 — Follow-Up Sequences</td><td style="text-align:right;color:var(--muted2)">8h</td><td style="text-align:right;font-weight:600">14h</td><td style="text-align:right" class="price-val">$2,000</td></tr>
+          <tr><td>Phase 3 — CRM + GHL Sync</td><td style="text-align:right;color:var(--muted2)">14h</td><td style="text-align:right;font-weight:600">22h</td><td style="text-align:right" class="price-val">$3,500</td></tr>
+          <tr><td>Phase 4 — Job Management</td><td style="text-align:right;color:var(--muted2)">16h</td><td style="text-align:right;font-weight:600">25h</td><td style="text-align:right" class="price-val">$3,500</td></tr>
+          <tr><td>Phase 5 — Tom's Dashboard</td><td style="text-align:right;color:var(--muted2)">18h</td><td style="text-align:right;font-weight:600">28h</td><td style="text-align:right" class="price-val">$4,000</td></tr>
+          <tr><td>Phase 6 — HR Hub</td><td style="text-align:right;color:var(--muted2)">14h</td><td style="text-align:right;font-weight:600">20h</td><td style="text-align:right" class="price-val">$2,500</td></tr>
+          <tr><td>Phase 7 — Content Engine</td><td style="text-align:right;color:var(--muted2)">10h</td><td style="text-align:right;font-weight:600">16h</td><td style="text-align:right" class="price-val">$2,000</td></tr>
+          <tr><td>Setup + Infra + QA + PM</td><td style="text-align:right;color:var(--muted2)">6h</td><td style="text-align:right;font-weight:600">42h</td><td style="text-align:right;color:var(--muted2)">incl.</td></tr>
+          <tr class="total-row"><td>TOTAL FULL BUILD</td><td style="text-align:right;color:var(--muted2)">104h</td><td style="text-align:right">~195h</td><td style="text-align:right" class="price-val">$22,000</td></tr>
+        </tbody>
+      </table>
+      <div style="margin-top: 16px; padding: 12px 14px; background: rgba(59,130,246,0.08); border-radius: 8px; border: 1px solid rgba(59,130,246,0.2); font-size: 12px; color: var(--muted2); line-height: 1.6;">
+        <strong style="color: var(--blue2);">Buffer rationale:</strong> Practical hours are 1.5–2× raw estimates to account for integration friction, client feedback rounds, direction changes, GHL API quirks, and real-world testing cycles. Fixed-price per phase protects both sides.
+      </div>
+    </div>
+
+    <!-- TIMELINE -->
+    <div class="card">
+      <div class="card-title"><span class="icon">📅</span> Delivery Timeline (Full Build)</div>
+      <div class="timeline">
+        <div class="tl-item tl-active">
+          <div class="tl-dot"></div>
+          <div class="tl-week">Weeks 1–3</div>
+          <div class="tl-label">Phase 1 — Quoting System</div>
+          <div class="tl-sub">Wizard, pricing engine, client portal, e-sign. Tom and Michelle test with real quotes.</div>
+        </div>
+        <div class="tl-item tl-pending">
+          <div class="tl-dot"></div>
+          <div class="tl-week">Week 4</div>
+          <div class="tl-label">Phase 2 — Follow-Up Sequences</div>
+          <div class="tl-sub">30-day automated drip fires on every sent quote. Zero manual effort.</div>
+        </div>
+        <div class="tl-item tl-pending">
+          <div class="tl-dot"></div>
+          <div class="tl-week">Weeks 4–5</div>
+          <div class="tl-label">Phase 3 — CRM + GHL Sync</div>
+          <div class="tl-sub">Pipeline kanban live. GHL leads flow in automatically.</div>
+        </div>
+        <div class="tl-item tl-pending">
+          <div class="tl-dot"></div>
+          <div class="tl-week">Weeks 5–7</div>
+          <div class="tl-label">Phase 4 — Job Management</div>
+          <div class="tl-sub">Crew has mobile app. Dispatch board live. Photos tied to jobs.</div>
+        </div>
+        <div class="tl-item tl-pending">
+          <div class="tl-dot"></div>
+          <div class="tl-week">Weeks 7–9</div>
+          <div class="tl-label">Phase 5 — Tom's Dashboard + Gmail</div>
+          <div class="tl-sub">Morning briefing. AI email drafts. P&L per job.</div>
+        </div>
+        <div class="tl-item tl-pending">
+          <div class="tl-dot"></div>
+          <div class="tl-week">Weeks 9–10</div>
+          <div class="tl-label">Phase 6 — HR Hub</div>
+          <div class="tl-sub">Amanda's onboarding goes fully digital.</div>
+        </div>
+        <div class="tl-item tl-pending">
+          <div class="tl-dot"></div>
+          <div class="tl-week">Weeks 10–11</div>
+          <div class="tl-label">Phase 7 — Content Engine</div>
+          <div class="tl-sub">AI captions from job photos. GHL social push.</div>
+        </div>
+        <div class="tl-item tl-pending">
+          <div class="tl-dot"></div>
+          <div class="tl-week">Weeks 11–13</div>
+          <div class="tl-label">QA + Handoff + Team Training</div>
+          <div class="tl-sub">Full system live. Tom, Michelle, Amanda, Brianna onboarded.</div>
+        </div>
+      </div>
+      <div style="margin-top: 20px; padding: 12px 14px; background: rgba(239,68,68,0.07); border-radius: 8px; border: 1px solid rgba(239,68,68,0.2); font-size: 12px; color: #f87171; line-height: 1.6;">
+        <strong>⚠️ Hard deadline:</strong> Phase 1 (quoting) MUST be live before September. Christmas season prep begins in October — that's the drop-dead date.
+      </div>
+    </div>
+  </div>
+
+  <!-- RISKS -->
+  <div class="section-title">Risks & Dependencies</div>
+  <div class="two-col" style="margin-bottom: 40px;">
+    <div class="card">
+      <div class="card-title"><span class="icon">⚠️</span> Project Risks</div>
+      <div class="risk-item">
+        <div class="risk-dot risk-high"></div>
+        <div class="risk-body">
+          <h5>Seasonal Timing Pressure</h5>
+          <p>Phase 1 must be live before September. Christmas season starts October. Any delays in kickoff compress the delivery window significantly.</p>
+        </div>
+      </div>
+      <div class="risk-item">
+        <div class="risk-dot risk-high"></div>
+        <div class="risk-body">
+          <h5>Michelle/Tom Feedback Causing Scope Expansion</h5>
+          <p>Highly likely once they see the quoting tool. "Can it also do X?" conversations are inevitable. Change requests must be scoped and priced separately.</p>
+        </div>
+      </div>
+      <div class="risk-item">
+        <div class="risk-dot risk-med"></div>
+        <div class="risk-body">
+          <h5>GHL API Rate Limits or Breaking Changes</h5>
+          <p>GHL updates their platform frequently. GHL sync should be built as an async queue, not real-time API calls, to handle this gracefully.</p>
+        </div>
+      </div>
+      <div class="risk-item">
+        <div class="risk-dot risk-med"></div>
+        <div class="risk-body">
+          <h5>A2P SMS Toll-Free Registration Pending</h5>
+          <p>Toll-free number (844) 820-4613 is still in A2P registration. All automated SMS must route through GHL's existing Twilio sub-account until confirmed.</p>
+        </div>
+      </div>
+      <div class="risk-item">
+        <div class="risk-dot risk-low"></div>
+        <div class="risk-body">
+          <h5>Tom's Gmail OAuth Consent</h5>
+          <p>Phase 5 requires Tom to authorize his Gmail account explicitly. One-time setup, but needs his personal involvement to configure.</p>
+        </div>
+      </div>
+      <div class="risk-item">
+        <div class="risk-dot risk-low"></div>
+        <div class="risk-body">
+          <h5>Supabase Auth for Multi-Role Team</h5>
+          <p>Owner, Sales, Operations, Crew — four distinct permission levels. Roles are already designed in the schema. Standard implementation risk.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- TEAM + TECH STACK -->
+    <div style="display: flex; flex-direction: column; gap: 20px;">
+      <div class="card">
+        <div class="card-title"><span class="icon">👥</span> Key Stakeholders</div>
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          <div style="display: flex; gap: 12px; align-items: flex-start;">
+            <div style="width: 36px; height: 36px; border-radius: 10px; background: rgba(245,158,11,0.2); color: var(--gold2); display: grid; place-items: center; font-weight: 800; font-size: 14px; flex-shrink: 0;">T</div>
+            <div><div style="font-size: 14px; font-weight: 600;">Tom Snogles</div><div style="font-size: 12px; color: var(--muted2);">Owner. Final sign-off. Needs exec dashboard + email relief.</div></div>
+          </div>
+          <div style="display: flex; gap: 12px; align-items: flex-start;">
+            <div style="width: 36px; height: 36px; border-radius: 10px; background: rgba(59,130,246,0.2); color: var(--blue2); display: grid; place-items: center; font-weight: 800; font-size: 14px; flex-shrink: 0;">M</div>
+            <div><div style="font-size: 14px; font-weight: 600;">Michelle Jones</div><div style="font-size: 12px; color: var(--muted2);">Sales & quoting. Primary daily user of Phase 1. Her buy-in = project success.</div></div>
+          </div>
+          <div style="display: flex; gap: 12px; align-items: flex-start;">
+            <div style="width: 36px; height: 36px; border-radius: 10px; background: rgba(16,185,129,0.2); color: #34d399; display: grid; place-items: center; font-weight: 800; font-size: 14px; flex-shrink: 0;">A</div>
+            <div><div style="font-size: 14px; font-weight: 600;">Amanda</div><div style="font-size: 12px; color: var(--muted2);">HR & ops. Phase 6 owner. Currently managing everything in spreadsheets.</div></div>
+          </div>
+          <div style="display: flex; gap: 12px; align-items: flex-start;">
+            <div style="width: 36px; height: 36px; border-radius: 10px; background: rgba(139,92,246,0.2); color: #a78bfa; display: grid; place-items: center; font-weight: 800; font-size: 14px; flex-shrink: 0;">B</div>
+            <div><div style="font-size: 14px; font-weight: 600;">Brianna Gonzalez</div><div style="font-size: 12px; color: var(--muted2);">IT & social media. Manages GHL. Phase 7 content engine owner.</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="icon">⚙️</span> Tech Stack</div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+          <div style="padding: 10px 12px; background: rgba(255,255,255,0.03); border-radius: 8px; border: 1px solid var(--border);">
+            <div style="font-size: 10px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); margin-bottom: 3px;">Frontend</div>
+            <div style="font-size: 13px; font-weight: 600;">Next.js 14 + Tailwind</div>
+          </div>
+          <div style="padding: 10px 12px; background: rgba(255,255,255,0.03); border-radius: 8px; border: 1px solid var(--border);">
+            <div style="font-size: 10px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); margin-bottom: 3px;">Database</div>
+            <div style="font-size: 13px; font-weight: 600;">Supabase (Postgres)</div>
+          </div>
+          <div style="padding: 10px 12px; background: rgba(255,255,255,0.03); border-radius: 8px; border: 1px solid var(--border);">
+            <div style="font-size: 10px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); margin-bottom: 3px;">Hosting</div>
+            <div style="font-size: 13px; font-weight: 600;">Vercel</div>
+          </div>
+          <div style="padding: 10px 12px; background: rgba(255,255,255,0.03); border-radius: 8px; border: 1px solid var(--border);">
+            <div style="font-size: 10px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); margin-bottom: 3px;">AI</div>
+            <div style="font-size: 13px; font-weight: 600;">OpenAI GPT-4o</div>
+          </div>
+          <div style="padding: 10px 12px; background: rgba(255,255,255,0.03); border-radius: 8px; border: 1px solid var(--border);">
+            <div style="font-size: 10px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); margin-bottom: 3px;">CRM Backbone</div>
+            <div style="font-size: 13px; font-weight: 600;">Go High Level (GHL)</div>
+          </div>
+          <div style="padding: 10px 12px; background: rgba(255,255,255,0.03); border-radius: 8px; border: 1px solid var(--border);">
+            <div style="font-size: 10px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); margin-bottom: 3px;">SMS / Voice</div>
+            <div style="font-size: 13px; font-weight: 600;">GHL Twilio sub-acct</div>
+          </div>
+        </div>
+        <div style="margin-top: 12px; font-size: 12px; color: var(--muted2); line-height: 1.6;">GHL stays as the contact source of truth and automation engine. This app works <em>with</em> GHL — not around it.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RECOMMENDATION -->
+  <div class="rec-box">
+    <h3>⭐ Recommended Starting Point</h3>
+    <p><strong>Start with Phase 1 only — the quoting system.</strong> This is the highest-pain, most visible problem. Michelle can test it on real quotes within 3 weeks. Once Tom and Michelle see how different it is from Tinsel, appetite for the rest of the build increases naturally.</p>
+    <p><strong>Do not try to build everything at once.</strong> The team's bandwidth to learn a new system is limited during slow season and nearly zero during Christmas season (Oct–Jan). Phases 1–3 before August. Phases 4–7 after January.</p>
+    <p><strong>Proposed sequence:</strong> David and Tom align on Phase 1 scope and price in one 30-minute call → Aamish begins build → Week 3: Tom and Michelle test with real quotes → Week 4: feedback incorporated, Phase 1 finalized → scope Phase 2–3 based on what they learned.</p>
+  </div>
+
+  <!-- WHAT'S NOT IN SCOPE -->
+  <div class="section-title">Out of Scope (Phase 1 Build)</div>
+  <div class="card" style="margin-bottom: 40px;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px;">
+      <div style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted2); padding: 10px 12px; background: rgba(255,255,255,0.02); border-radius: 8px; border: 1px solid var(--border);">
+        <span style="color: var(--red); font-weight: 700;">✕</span> Native iOS / Android app
+      </div>
+      <div style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted2); padding: 10px 12px; background: rgba(255,255,255,0.02); border-radius: 8px; border: 1px solid var(--border);">
+        <span style="color: var(--red); font-weight: 700;">✕</span> QuickBooks / Xero integration
+      </div>
+      <div style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted2); padding: 10px 12px; background: rgba(255,255,255,0.02); border-radius: 8px; border: 1px solid var(--border);">
+        <span style="color: var(--red); font-weight: 700;">✕</span> Inventory management
+      </div>
+      <div style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted2); padding: 10px 12px; background: rgba(255,255,255,0.02); border-radius: 8px; border: 1px solid var(--border);">
+        <span style="color: var(--red); font-weight: 700;">✕</span> Custom voice agent rebuild
+      </div>
+      <div style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted2); padding: 10px 12px; background: rgba(255,255,255,0.02); border-radius: 8px; border: 1px solid var(--border);">
+        <span style="color: var(--red); font-weight: 700;">✕</span> Google / Facebook Ads mgmt
+      </div>
+      <div style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted2); padding: 10px 12px; background: rgba(255,255,255,0.02); border-radius: 8px; border: 1px solid var(--border);">
+        <span style="color: var(--red); font-weight: 700;">✕</span> Client login portal
+      </div>
+    </div>
+    <div style="margin-top: 12px; font-size: 12px; color: var(--muted); line-height: 1.6;">All of the above can be added in future phases. Keeping scope tight ensures on-time delivery before Christmas season.</div>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  Prepared by <strong>David Ortiz · Advisor AI Partners</strong> &nbsp;·&nbsp; david@advisoraipartners.com &nbsp;·&nbsp; Twinkle Nights · May 8, 2026 &nbsp;·&nbsp; Confidential
+</div>
+
+</body>
+</html>
